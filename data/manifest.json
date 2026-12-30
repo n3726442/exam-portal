@@ -1,0 +1,41 @@
+{
+  "portalTitle": "國中各校段考・補考・會考 互動複習題庫",
+  "schools": [
+    {
+      "id": "xintai",
+      "name": "新泰國中",
+      "exams": [
+        {
+          "id": "xintai_114_g8_s1_e3",
+          "year": "114",
+          "grade": "8",
+          "semester": "1",
+          "term": "e3",
+          "label": "114 學年度 八上第三次段考",
+          "publisher": "國文／英語翰林／數學／自然／社會／公民",
+          "file": "data/xintai_114_g8_s1_e3.json"
+        }
+      ]
+    }
+  ],
+  "capLinks": [
+    {
+      "name": "Arete（艾睿）國中會考線上刷題",
+      "url": "https://www.aretelearn.com/",
+      "tag": "免登入・全科歷屆",
+      "desc": "免費線上作答歷屆國中教育會考全科試題，支援即時批改。"
+    },
+    {
+      "name": "Jutor 國中會考英文聽力與閱讀",
+      "url": "https://www.jutor.ai/",
+      "tag": "英文聽力・閱讀",
+      "desc": "收錄歷屆會考英語科題本，可直接播放聽力音檔練習。"
+    },
+    {
+      "name": "中小學題庫 Tcool",
+      "url": "https://tcool.cc/",
+      "tag": "全國各校段考",
+      "desc": "可依縣市、年級、版本搜尋全國各校段考 PDF 與線上練習。"
+    }
+  ]
+}

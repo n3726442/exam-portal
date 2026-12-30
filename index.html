@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國中各校段考・補考・會考 互動複習題庫</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-mid: #2563eb;
+    --primary-light: #eff6ff;
+    --accent: #d97706;
+    --accent-bg: #fffbeb;
+    --accent-border: #f59e0b;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    color: #fff;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+  }
+  .header-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.18rem; letter-spacing: 0.4px; }
+  .header-sub { font-size: 0.83rem; opacity: 0.92; margin-top: 2px; }
+  .mode-switch {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.14);
+    padding: 4px;
+    border-radius: 999px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-btn.active {
+    background: #fbbf24;
+    color: #0f172a;
+  }
+
+  .container { max-width: 1060px; margin: 18px auto; padding: 0 16px 80px; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .selector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    font-size: 0.94rem;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .field select:focus { outline: none; border-color: var(--primary-mid); }
+
+  .exam-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+  .exam-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .exam-badge.makeup { background: #b45309; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--primary-mid); color: var(--primary-mid); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .filter-group { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+  .filter-group select {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 0.92rem;
+    background: #fff;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary-mid); color: #fff; }
+  .btn-primary:hover { background: var(--primary); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-warn { background: var(--accent-bg); color: #92400e; border: 1.5px solid var(--accent-border); }
+  .btn-warn:hover { background: #fef3c7; }
+  .btn-sm { padding: 4px 10px; font-size: 0.82rem; border-radius: 6px; }
+
+  .score-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--primary-light);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    font-size: 0.94rem;
+  }
+  .score-stats span { margin-right: 14px; font-weight: 700; }
+
+  .group-wrapper {
+    background: #fffdf5;
+    border: 2px solid var(--accent-border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.08);
+  }
+  .group-header-box {
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .group-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 8px;
+  }
+  .group-passage { font-size: 0.95rem; color: #1e293b; white-space: pre-line; }
+  .visual-box {
+    margin-top: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .orig-img-wrap { margin: 10px 0; text-align: center; }
+  .visual-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 4px; }
+  .visual-table th, .visual-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
+  .visual-table th { background: #f1f5f9; }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .group-wrapper .q-card:last-child { margin-bottom: 0; }
+  .q-card.correct-card { border-left: 5px solid var(--success); }
+  .q-card.wrong-card { border-left: 5px solid var(--danger); }
+
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge { font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+  .badge-src { background: #fef3c7; color: #92400e; }
+  .badge-subj { background: #dbeafe; color: #1e40af; }
+  .badge-id { background: #e2e8f0; color: #334155; }
+
+  .q-stem { font-size: 1.03rem; font-weight: 600; margin-bottom: 12px; white-space: pre-line; }
+  .options-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .opt-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .opt-btn:hover:not(:disabled) { background: var(--primary-light); border-color: var(--primary-mid); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-label { font-weight: 700; color: var(--primary); min-width: 26px; }
+  .opt-btn.opt-correct { background: var(--success-bg); border-color: var(--success); color: #14532d; font-weight: 700; }
+  .opt-btn.opt-correct .opt-label { color: var(--success); }
+  .opt-btn.opt-wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
+  .opt-btn.opt-wrong .opt-label { color: var(--danger); }
+
+  .feedback-bar {
+    margin-top: 12px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    font-size: 0.95rem;
+    font-weight: 700;
+    display: none;
+  }
+  .feedback-bar.show { display: block; }
+
+  /* 會考外部資源卡片 */
+  .cap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .cap-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cap-card h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--primary); }
+  .cap-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .cap-card p { margin: 0; font-size: 0.92rem; color: #475569; }
+
+  .empty-state {
+    background: #fff;
+    border: 1.5px dashed var(--border);
+    border-radius: 14px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .back-top {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>📚 國中各校段考・補考・會考 互動複習題庫</h1>
+      <div class="header-sub">分層選單動態載入｜支援多校、歷屆段考與補考｜作答僅顯示對錯</div>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModeSchool" onclick="switchMode('school')">🏫 各校段考／補考</button>
+      <button class="mode-btn" id="btnModeCap" onclick="switchMode('cap')">🎯 國中會考專區</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 🏫 模式一：各校段考／補考 -->
+  <div id="schoolSection">
+    <div class="panel">
+      <div class="selector-grid">
+        <div class="field">
+          <label for="selSchool">1. 選擇學校</label>
+          <select id="selSchool" onchange="onFilterChange()"></select>
+        </div>
+        <div class="field">
+          <label for="selGrade">2. 年級</label>
+          <select id="selGrade" onchange="onFilterChange()">
+            <option value="7">七年級</option>
+            <option value="8" selected>八年級</option>
+            <option value="9">九年級</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selSem">3. 學期</label>
+          <select id="selSem" onchange="onFilterChange()">
+            <option value="1" selected>上學期</option>
+            <option value="2">下學期</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selTerm">4. 考次</label>
+          <select id="selTerm" onchange="onFilterChange()">
+            <option value="e1">第一次段考</option>
+            <option value="e2">第二次段考</option>
+            <option value="e3" selected>第三次段考</option>
+            <option value="makeup">補考</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selYear">5. 學年度</label>
+          <select id="selYear" onchange="loadSelectedExam()"></select>
+        </div>
+      </div>
+
+      <div class="exam-status-bar">
+        <div id="currentExamLabel">載入目錄中…</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📂 本機載入 JSON
+            <input type="file" id="localJsonFile" accept=".json" style="display:none" onchange="loadLocalJsonFile(event)">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="quizControlPanel">
+      <div class="tabs" id="subjectTabs"></div>
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="countSelect"><strong>抽題數：</strong></label>
+          <select id="countSelect" onchange="generateQuiz()">
+            <option value="all" selected>全部題目</option>
+            <option value="5">約 5 題</option>
+            <option value="10">約 10 題</option>
+            <option value="20">約 20 題</option>
+          </select>
+        </div>
+        <label class="filter-group">
+          <input type="checkbox" id="shuffleQuestions" checked onchange="generateQuiz()">
+          <span>題目隨機（同題組連貫）</span>
+        </label>
+        <label class="filter-group">
+          <input type="checkbox" id="shuffleOptions" checked onchange="generateQuiz()">
+          <span>選項隨機分配</span>
+        </label>
+        <button class="btn btn-primary" onclick="generateQuiz()">🎲 重新抽題 / 洗牌</button>
+        <button class="btn btn-warn" onclick="generateQuiz(true)">🔁 只練錯題 (<span id="wrongCountBadge">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="score-bar" id="scoreBar">
+      <div class="score-stats">
+        <span>本次題數：<em id="statTotal" style="font-style:normal;color:#1d4ed8;">0</em> 題</span>
+        <span>已作答：<em id="statAnswered" style="font-style:normal;">0</em> 題</span>
+        <span>答對：<em id="statCorrect" style="font-style:normal;color:#15803d;">0</em> 題</span>
+        <span>正確率：<em id="statRate" style="font-style:normal;">0%</em></span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="resetCurrentAnswers()">↺ 重置本輪作答</button>
+    </div>
+
+    <div id="quizContainer"></div>
+  </div>
+
+  <!-- 🎯 模式二：國中會考專區 -->
+  <div id="capSection" class="hidden">
+    <div class="panel">
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:1.15rem;">🎯 國中教育會考 免費線上刷題資源</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.92rem;">
+        會考歷屆試題可直接透過下方免費平台線上練習；未來若有需要，也可直接在 <code>data/cap/</code> 擴充自建離線題庫。
+      </p>
+      <div class="cap-grid" id="capLinksGrid"></div>
+    </div>
+  </div>
+</div>
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂端">↑</button>
+
+<script>
+const TERM_NAMES = { e1: "第一次段考", e2: "第二次段考", e3: "第三次段考", makeup: "補考" };
+
+let manifestData = null;
+let currentBank = null;
+let currentExamKey = "";
+let currentSourceLabel = "";
+
+const appState = {
+  subject: "全部",
+  activeQuiz: [],
+  userAnswers: {},
+  wrongIds: new Set()
+};
+
+function switchMode(mode) {
+  const isSchool = mode === "school";
+  document.getElementById("schoolSection").classList.toggle("hidden", !isSchool);
+  document.getElementById("capSection").classList.toggle("hidden", isSchool);
+  document.getElementById("btnModeSchool").classList.toggle("active", isSchool);
+  document.getElementById("btnModeCap").classList.toggle("active", !isSchool);
+}
+
+async function initPortal() {
+  try {
+    const res = await fetch("data/manifest.json?t=" + Date.now());
+    if (!res.ok) throw new Error("無法讀取 data/manifest.json");
+    manifestData = await res.json();
+    renderCapLinks();
+    populateSchools();
+    onFilterChange();
+  } catch (err) {
+    document.getElementById("currentExamLabel").innerHTML =
+      `<span style="color:#b91c1c;font-weight:700;">⚠️ 本機直接開啟受瀏覽器安全限制，請部署至 GitHub Pages，或點擊右側「📂 本機載入 JSON」直接選擇 <code>data/xintai_114_g8_s1_e3.json</code>。</span>`;
+    renderFallbackCapLinks();
+    document.getElementById("quizContainer").innerHTML =
+      `<div class="empty-state">請點上方「📂 本機載入 JSON」選取題庫檔，或上傳整個資料夾至 GitHub Pages 開啟。</div>`;
+  }
+}
+
+function renderCapLinks() {
+  const grid = document.getElementById("capLinksGrid");
+  const links = (manifestData && manifestData.capLinks) || [];
+  grid.innerHTML = links.map(item => `
+    <div class="cap-card">
+      <div>
+        <span class="cap-tag">${item.tag}</span>
+        <h3>${item.name}</h3>
+        <p>${item.desc}</p>
+      </div>
+      <div>
+        <a class="btn btn-primary" href="${item.url}" target="_blank" rel="noopener noreferrer">前往練習 ↗</a>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderFallbackCapLinks() {
+  manifestData = {
+    capLinks: [
+      { name: "Arete（艾睿）國中會考線上刷題", url: "https://www.aretelearn.com/", tag: "免登入・全科歷屆", desc: "免費線上作答歷屆國中教育會考全科試題，支援即時批改。" },
+      { name: "Jutor 國中會考英文聽力與閱讀", url: "https://www.jutor.ai/", tag: "英文聽力・閱讀", desc: "收錄歷屆會考英語科題本，可直接播放聽力音檔練習。" },
+      { name: "中小學題庫 Tcool", url: "https://tcool.cc/", tag: "全國各校段考", desc: "可依縣市、年級、版本搜尋全國各校段考 PDF 與線上練習。" }
+    ]
+  };
+  renderCapLinks();
+}
+
+function populateSchools() {
+  const sel = document.getElementById("selSchool");
+  sel.innerHTML = manifestData.schools.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+}
+
+function onFilterChange() {
+  if (!manifestData || !manifestData.schools) return;
+  const schoolId = document.getElementById("selSchool").value;
+  const grade = document.getElementById("selGrade").value;
+  const sem = document.getElementById("selSem").value;
+  const term = document.getElementById("selTerm").value;
+
+  const school = manifestData.schools.find(s => s.id === schoolId);
+  const matching = (school ? school.exams : []).filter(
+    e => e.grade === grade && e.semester === sem && e.term === term
+  );
+
+  const selYear = document.getElementById("selYear");
+  if (matching.length === 0) {
+    selYear.innerHTML = `<option value="">（此條件尚無題庫）</option>`;
+    currentBank = null;
+    document.getElementById("currentExamLabel").innerHTML =
+      `<span style="color:#64748b;">目前「${school ? school.name : ""} ${grade}年級${sem==="1"?"上":"下"}學期 ${TERM_NAMES[term]}」尚未上架題庫。</span>`;
+    document.getElementById("subjectTabs").innerHTML = "";
+    document.getElementById("quizContainer").innerHTML =
+      `<div class="empty-state">尚未上架此考次題庫。<br>請切換其他年級／考次（例如：<strong>新泰國中 → 八年級 → 上學期 → 第三次段考</strong>）。</div>`;
+    updateStats();
+    return;
+  }
+
+  let opts = matching.map(e => `<option value="${e.id}">${e.year} 學年度</option>`).join("");
+  if (matching.length > 1) {
+    opts += `<option value="__MIX__">🔥 歷屆混合抽題（共 ${matching.length} 份）</option>`;
+  }
+  selYear.innerHTML = opts;
+  loadSelectedExam();
+}
+
+async function loadSelectedExam() {
+  const schoolId = document.getElementById("selSchool").value;
+  const grade = document.getElementById("selGrade").value;
+  const sem = document.getElementById("selSem").value;
+  const term = document.getElementById("selTerm").value;
+  const chosenId = document.getElementById("selYear").value;
+  if (!chosenId) return;
+
+  const school = manifestData.schools.find(s => s.id === schoolId);
+  const matching = school.exams.filter(e => e.grade === grade && e.semester === sem && e.term === term);
+
+  document.getElementById("quizContainer").innerHTML = `<div class="empty-state">⏳ 正在載入題庫…</div>`;
+
+  try {
+    if (chosenId === "__MIX__") {
+      const banks = await Promise.all(matching.map(e => fetch(e.file + "?t=" + Date.now()).then(r => r.json())));
+      const merged = { groups: {}, questions: [] };
+      banks.forEach((b, idx) => {
+        const prefix = matching[idx].year + "_";
+        const srcTag = `${matching[idx].year} ${school.name} ${grade}${sem==="1"?"上":"下"}${TERM_NAMES[term]}`;
+        Object.entries(b.groups || {}).forEach(([gid, g]) => {
+          merged.groups[prefix + gid] = g;
+        });
+        (b.questions || []).forEach(q => {
+          merged.questions.push({
+            ...q,
+            id: prefix + q.id,
+            groupId: q.groupId ? prefix + q.groupId : undefined,
+            sourceLabel: srcTag
+          });
+        });
+      });
+      currentExamKey = `mix_${schoolId}_${grade}_${sem}_${term}`;
+      currentSourceLabel = `${school.name} ${grade}${sem==="1"?"上":"下"}${TERM_NAMES[term]}（歷屆混合）`;
+      activateBank(merged, term === "makeup");
+    } else {
+      const exam = matching.find(e => e.id === chosenId);
+      const res = await fetch(exam.file + "?t=" + Date.now());
+      if (!res.ok) throw new Error("題庫檔載入失敗：" + exam.file);
+      const bank = await res.json();
+      const srcTag = `${exam.year} ${school.name} ${grade}${sem==="1"?"上":"下"}${TERM_NAMES[term]}`;
+      bank.questions.forEach(q => { q.sourceLabel = srcTag; });
+      currentExamKey = exam.id;
+      currentSourceLabel = `${exam.year} 學年度 ${school.name} ${grade}年級${sem==="1"?"上":"下"}學期 ${TERM_NAMES[term]}`;
+      activateBank(bank, term === "makeup");
+    }
+  } catch (err) {
+    document.getElementById("quizContainer").innerHTML = `<div class="empty-state" style="color:#b91c1c;">❌ ${err.message}</div>`;
+  }
+}
+
+function loadLocalJsonFile(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const bank = JSON.parse(reader.result);
+      const meta = bank.meta || {};
+      currentExamKey = "local_" + file.name.replace(/\W+/g, "_");
+      currentSourceLabel = meta.title || file.name;
+      (bank.questions || []).forEach(q => {
+        if (!q.sourceLabel) q.sourceLabel = meta.title || file.name;
+      });
+      activateBank(bank, meta.term === "makeup");
+    } catch (e) {
+      alert("JSON 格式錯誤：" + e.message);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function activateBank(bank, isMakeup) {
+  currentBank = bank;
+  appState.subject = "全部";
+  loadWrongIds();
+  const badgeCls = isMakeup ? "exam-badge makeup" : "exam-badge";
+  document.getElementById("currentExamLabel").innerHTML =
+    `<span class="${badgeCls}">${isMakeup ? "補考題庫" : "段考題庫"}</span><strong>${currentSourceLabel}</strong>（共 ${bank.questions.length} 題）`;
+  renderSubjectTabs();
+  generateQuiz(false);
+}
+
+function loadWrongIds() {
+  try {
+    const saved = localStorage.getItem("wrong_" + currentExamKey);
+    appState.wrongIds = new Set(saved ? JSON.parse(saved) : []);
+  } catch (e) {
+    appState.wrongIds = new Set();
+  }
+  updateWrongBadge();
+}
+
+function saveWrongIds() {
+  try {
+    localStorage.setItem("wrong_" + currentExamKey, JSON.stringify([...appState.wrongIds]));
+  } catch (e) {}
+  updateWrongBadge();
+}
+
+function updateWrongBadge() {
+  document.getElementById("wrongCountBadge").textContent = appState.wrongIds.size;
+}
+
+function renderSubjectTabs() {
+  const subjects = ["全部", ...new Set(currentBank.questions.map(q => q.subject))];
+  const wrap = document.getElementById("subjectTabs");
+  wrap.innerHTML = subjects.map(subj => {
+    const cnt = subj === "全部" ? currentBank.questions.length : currentBank.questions.filter(q => q.subject === subj).length;
+    return `<button class="tab-btn ${appState.subject === subj ? "active" : ""}" onclick="selectSubject('${subj}')">${subj} (${cnt})</button>`;
+  }).join("");
+}
+
+function selectSubject(subj) {
+  appState.subject = subj;
+  renderSubjectTabs();
+  generateQuiz(false);
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateQuiz(onlyWrong = false) {
+  if (!currentBank) return;
+  let pool = currentBank.questions.filter(q => appState.subject === "全部" || q.subject === appState.subject);
+  if (onlyWrong) {
+    pool = pool.filter(q => appState.wrongIds.has(q.id));
+  }
+
+  // Group cohesion units
+  const units = [];
+  const seenGroups = new Set();
+  pool.forEach(q => {
+    if (q.groupId) {
+      if (!seenGroups.has(q.groupId)) {
+        seenGroups.add(q.groupId);
+        units.push({ groupId: q.groupId, items: pool.filter(x => x.groupId === q.groupId) });
+      }
+    } else {
+      units.push({ groupId: null, items: [q] });
+    }
+  });
+
+  const shouldShuffleQ = document.getElementById("shuffleQuestions").checked;
+  const shouldShuffleOpt = document.getElementById("shuffleOptions").checked;
+  const countVal = document.getElementById("countSelect").value;
+  const orderedUnits = shouldShuffleQ ? shuffleArray(units) : units;
+
+  let selected = [];
+  if (onlyWrong || countVal === "all") {
+    orderedUnits.forEach(u => selected.push(...u.items));
+  } else {
+    const target = parseInt(countVal, 10);
+    for (const u of orderedUnits) {
+      if (selected.length >= target) break;
+      selected.push(...u.items);
+    }
+  }
+
+  appState.activeQuiz = selected.map(q => {
+    const correctSet = Array.isArray(q.answerIndices) ? q.answerIndices : [q.answerIndex];
+    const indexed = q.options.map((text, idx) => ({ text, isCorrect: correctSet.includes(idx) }));
+    const finalOpts = (shouldShuffleOpt && !q.lockOptions) ? shuffleArray(indexed) : indexed;
+    return { ...q, renderedOptions: finalOpts };
+  });
+
+  appState.userAnswers = {};
+  renderAll();
+}
+
+function handleChoiceAnswer(qid, optIdx) {
+  if (appState.userAnswers[qid] !== undefined) return;
+  appState.userAnswers[qid] = optIdx;
+  const q = appState.activeQuiz.find(x => x.id === qid);
+  const isCorrect = q.renderedOptions[optIdx].isCorrect;
+  if (isCorrect) appState.wrongIds.delete(qid);
+  else appState.wrongIds.add(qid);
+  saveWrongIds();
+  renderAll();
+}
+
+function resetSingleQuestion(qid) {
+  delete appState.userAnswers[qid];
+  renderAll();
+}
+
+function resetCurrentAnswers() {
+  appState.userAnswers = {};
+  renderAll();
+}
+
+function renderQuestionCard(q, displayNum) {
+  const letters = ["A", "B", "C", "D", "E", "F"];
+  const userAns = appState.userAnswers[q.id];
+  const isAnswered = userAns !== undefined;
+  const isUserCorrect = isAnswered ? q.renderedOptions[userAns].isCorrect : false;
+
+  let cardClass = "q-card";
+  if (isAnswered) cardClass += isUserCorrect ? " correct-card" : " wrong-card";
+
+  const optionsHtml = q.renderedOptions.map((opt, oIdx) => {
+    let btnClass = "opt-btn";
+    if (isAnswered) {
+      if (opt.isCorrect) btnClass += " opt-correct";
+      else if (oIdx === userAns) btnClass += " opt-wrong";
+    }
+    return `
+      <button class="${btnClass}" ${isAnswered ? "disabled" : ""} onclick="handleChoiceAnswer('${q.id}', ${oIdx})">
+        <span class="opt-label">(${letters[oIdx]})</span>
+        <span>${opt.text}</span>
+      </button>
+    `;
+  }).join("");
+
+  return `
+    <div class="${cardClass}" id="card-${q.id}">
+      <div class="q-meta">
+        <div class="badges">
+          ${q.sourceLabel ? `<span class="badge badge-src">${q.sourceLabel}</span>` : ""}
+          <span class="badge badge-subj">${q.subject}</span>
+          <span class="badge badge-id">原題號 ${q.id}</span>
+        </div>
+        <div>
+          ${isAnswered ? `<button class="btn btn-outline btn-sm" onclick="resetSingleQuestion('${q.id}')">重做此題</button>` : ""}
+        </div>
+      </div>
+      <div class="q-stem">第 ${displayNum} 題． ${q.stem}</div>
+      ${q.imageHtml || ""}
+      <div class="options-list">${optionsHtml}</div>
+      <div class="feedback-bar ${isAnswered ? "show" : ""}">
+        ${isUserCorrect ? "✅ 答對了！" : "❌ 答錯了"}
+      </div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  const container = document.getElementById("quizContainer");
+  if (appState.activeQuiz.length === 0) {
+    container.innerHTML = `<div class="empty-state">目前篩選條件下沒有題目（或尚未有錯題）。</div>`;
+    updateStats();
+    return;
+  }
+
+  let parts = [];
+  let i = 0;
+  while (i < appState.activeQuiz.length) {
+    const q = appState.activeQuiz[i];
+    if (q.groupId && currentBank.groups && currentBank.groups[q.groupId]) {
+      const gid = q.groupId;
+      const g = currentBank.groups[gid];
+      let groupCards = [];
+      while (i < appState.activeQuiz.length && appState.activeQuiz[i].groupId === gid) {
+        groupCards.push(renderQuestionCard(appState.activeQuiz[i], i + 1));
+        i++;
+      }
+      parts.push(`
+        <div class="group-wrapper">
+          <div class="group-header-box">
+            <div class="group-title">${g.title}</div>
+            <div class="group-passage">${g.passage || ""}</div>
+            ${g.visualHtml || ""}
+          </div>
+          ${groupCards.join("")}
+        </div>
+      `);
+    } else {
+      parts.push(renderQuestionCard(q, i + 1));
+      i++;
+    }
+  }
+  container.innerHTML = parts.join("");
+  updateStats();
+}
+
+function updateStats() {
+  const total = appState.activeQuiz.length;
+  let answered = 0, correct = 0;
+  appState.activeQuiz.forEach(q => {
+    const ans = appState.userAnswers[q.id];
+    if (ans !== undefined) {
+      answered++;
+      if (q.renderedOptions[ans].isCorrect) correct++;
+    }
+  });
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statAnswered").textContent = answered;
+  document.getElementById("statCorrect").textContent = correct;
+  document.getElementById("statRate").textContent = answered ? Math.round((correct / answered) * 100) + "%" : "0%";
+}
+
+initPortal();
+</script>
+</body>
+</html>
