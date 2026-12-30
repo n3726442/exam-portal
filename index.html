@@ -492,21 +492,127 @@ function switchMode(mode) {
   document.getElementById("btnModeCap").classList.toggle("active", !isSchool);
 }
 
+const DEFAULT_SCHOOL_NAMES = {
+  xintai: "新泰國中",
+  touqian: "頭前國中",
+  xinzhuang: "新莊國中",
+  zhongping: "中平國中",
+  fuying: "福營國中",
+  hengyi: "恆毅中學",
+  danfeng: "丹鳳高中(國中部)"
+};
+
+const DEFAULT_CAP_LINKS = [
+  { name: "Arete（艾睿）國中會考線上刷題", url: "https://www.aretelearn.com/", tag: "免登入・全科歷屆", desc: "免費線上作答歷屆國中教育會考全科試題，支援即時批改。" },
+  { name: "Jutor 國中會考英文聽力與閱讀", url: "https://www.jutor.ai/", tag: "英文聽力・閱讀", desc: "收錄歷屆會考英語科題本，可直接播放聽力音檔練習。" },
+  { name: "中小學題庫 Tcool", url: "https://tcool.cc/", tag: "全國各校段考", desc: "可依縣市、年級、版本搜尋全國各校段考 PDF 與線上練習。" }
+];
+
+function parseExamFilename(fname) {
+  // Expected: {schoolId}_{year}_g{grade}_s{sem}_{term}.json
+  const m = fname.match(/^([a-zA-Z0-9-]+)_(\d{2,4})_g(\d+)_s(\d+)_([a-zA-Z0-9]+)\.json$/);
+  if (!m) return null;
+  const [, schoolId, year, grade, semester, term] = m;
+  const termName = TERM_NAMES[term] || term;
+  return {
+    schoolId,
+    schoolName: DEFAULT_SCHOOL_NAMES[schoolId] || schoolId,
+    exam: {
+      id: fname.replace(/\.json$/i, ""),
+      year,
+      grade,
+      semester,
+      term,
+      label: `${year} 學年度 ${grade}${semester === "1" ? "上" : "下"}${termName}`,
+      publisher: "",
+      file: `data/${fname}`
+    }
+  };
+}
+
+async function discoverGithubDataFiles() {
+  const host = window.location.hostname || "";
+  if (!host.endsWith(".github.io")) return [];
+  const owner = host.replace(/\.github\.io$/, "");
+  const segs = window.location.pathname.split("/").filter(Boolean);
+  const repo = segs.length > 0 ? segs[0] : `${owner}.github.io`;
+
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data`;
+  const res = await fetch(apiUrl, { headers: { Accept: "application/vnd.github.v3+json" } });
+  if (!res.ok) return [];
+  const items = await res.json();
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter(it => it.type === "file" && it.name.endsWith(".json") && it.name !== "manifest.json")
+    .map(it => it.name);
+}
+
+function mergeDiscoveredFiles(manifest, filenames) {
+  if (!manifest.schools) manifest.schools = [];
+  const existingFiles = new Set();
+  const schoolMap = new Map();
+
+  manifest.schools.forEach(s => {
+    schoolMap.set(s.id, s);
+    (s.exams || []).forEach(e => existingFiles.add(e.file));
+  });
+
+  filenames.forEach(fname => {
+    const relPath = `data/${fname}`;
+    if (existingFiles.has(relPath)) return;
+    const parsed = parseExamFilename(fname);
+    if (!parsed) return;
+    if (!schoolMap.has(parsed.schoolId)) {
+      const newSchool = { id: parsed.schoolId, name: parsed.schoolName, exams: [] };
+      manifest.schools.push(newSchool);
+      schoolMap.set(parsed.schoolId, newSchool);
+    }
+    schoolMap.get(parsed.schoolId).exams.push(parsed.exam);
+    existingFiles.add(relPath);
+  });
+
+  manifest.schools.forEach(s => {
+    s.exams.sort((a, b) => Number(b.year) - Number(a.year));
+  });
+}
+
 async function initPortal() {
+  let loadedManifest = null;
   try {
     const res = await fetch("data/manifest.json?t=" + Date.now());
-    if (!res.ok) throw new Error("無法讀取 data/manifest.json");
-    manifestData = await res.json();
-    renderCapLinks();
-    populateSchools();
-    onFilterChange();
-  } catch (err) {
+    if (res.ok) loadedManifest = await res.json();
+  } catch (e) {}
+
+  let discovered = [];
+  try {
+    discovered = await discoverGithubDataFiles();
+  } catch (e) {}
+
+  if (!loadedManifest && discovered.length === 0) {
     document.getElementById("currentExamLabel").innerHTML =
-      `<span style="color:#b91c1c;font-weight:700;">⚠️ 本機直接開啟受瀏覽器安全限制，請部署至 GitHub Pages，或點擊右側「📂 本機載入 JSON」直接選擇 <code>data/xintai_114_g8_s1_e3.json</code>。</span>`;
+      `<span style="color:#b91c1c;font-weight:700;">⚠️ 本機直接開啟受瀏覽器安全限制，請部署至 GitHub Pages，或點擊右側「📂 本機載入 JSON」直接選擇題庫檔。</span>`;
     renderFallbackCapLinks();
     document.getElementById("quizContainer").innerHTML =
       `<div class="empty-state">請點上方「📂 本機載入 JSON」選取題庫檔，或上傳整個資料夾至 GitHub Pages 開啟。</div>`;
+    return;
   }
+
+  manifestData = loadedManifest || {
+    portalTitle: "國中各校段考・補考・會考 互動複習題庫",
+    schools: [],
+    capLinks: DEFAULT_CAP_LINKS
+  };
+  if (!manifestData.capLinks || manifestData.capLinks.length === 0) {
+    manifestData.capLinks = DEFAULT_CAP_LINKS;
+  }
+
+  if (discovered.length > 0) {
+    mergeDiscoveredFiles(manifestData, discovered);
+  }
+
+  renderCapLinks();
+  populateSchools();
+  onFilterChange();
 }
 
 function renderCapLinks() {
